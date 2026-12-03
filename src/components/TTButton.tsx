@@ -13,8 +13,12 @@ export const TTButton = (props: TTButtonProp) => {
   return (
     <Button
       mode={variant}
-      style={{borderRadius: 4}}
-      onPress
+      style={{
+        borderRadius: 4,
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}
+      onPress={onPress}
     >
       {children}
     </Button>

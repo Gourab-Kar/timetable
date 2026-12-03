@@ -1,14 +1,14 @@
 import {globalStyles} from "@/styles/globalStyles";
 import {Pressable, ScrollView, Text, View} from "react-native";
 import {dataTablesStyles} from "@/styles/dataTablesStyles";
-import {Button, DataTable, Dialog, Divider, IconButton, Menu, Portal, TextInput} from "react-native-paper";
+import {DataTable, Portal, TextInput} from "react-native-paper";
 import {getMonth} from "date-fns/getMonth";
 import {getWeekOfMonth} from "date-fns/getWeekOfMonth";
 import {getDay} from "date-fns/getDay";
 import {format} from "date-fns/format";
 import {DayOfWeekProp} from "@/db/schemas/dayOfWeekProp";
 import {setDay} from "date-fns/setDay";
-import {FormInput, PlusCircle, Save, X} from "lucide-react-native";
+import {PlusCircle} from "lucide-react-native";
 import {useState} from "react";
 import {TTDialog} from "@/components/dialog/TTDialog";
 import {TTButton} from "@/components/TTButton";
@@ -105,6 +105,7 @@ export const WeeklyView = () => {
         <DataTable>
           {
             days.map((day, idx) => (
+
               <View
                 key={idx}
                 style={{
@@ -112,9 +113,11 @@ export const WeeklyView = () => {
                   flex: 1,
                   alignItems: 'center',
                   flexDirection: 'row',
-                  paddingVertical: 10,
-                  paddingHorizontal: 10,
-                  gap: 5
+                  paddingHorizontal: 0,
+                  paddingVertical: 20,
+                  gap: 5,
+                  borderBottomWidth: 1,
+                  borderBottomColor: '#c8c8c8'
                 }}
               >
                 <View>
@@ -205,31 +208,6 @@ export const WeeklyView = () => {
                 hideMenuHeader={true}
               />
 
-            {/*  <Menu*/}
-            {/*    visible={showStatusMenu}*/}
-            {/*    anchor={*/}
-            {/*      <Button*/}
-            {/*        mode="outlined"*/}
-            {/*        onPress={() => onShowStatusHandler()}*/}
-            {/*        onBlur={() => setShowStatusMenu(false)}*/}
-            {/*        style={{*/}
-            {/*          borderRadius: 0*/}
-            {/*        }}*/}
-            {/*      >Status</Button>*/}
-            {/*    }*/}
-            {/*  >*/}
-            {/*    {*/}
-            {/*      STATUS.map((status, idx) => {*/}
-            {/*        return (*/}
-            {/*          <Menu.Item*/}
-            {/*            key={idx}*/}
-            {/*            title={status.label}*/}
-            {/*          />*/}
-            {/*        );*/}
-            {/*      })*/}
-
-            {/*    }*/}
-            {/*  </Menu>*/}
             </View>
 
             <View>
