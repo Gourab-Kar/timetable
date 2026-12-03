@@ -5,6 +5,7 @@ import {PaperProvider, MD3LightTheme} from "react-native-paper";
 import {WeeklyView} from "@/features/WeeklyView";
 import {AppHeader} from "@/features/AppHeader";
 import {DateSelector} from "@/features/DateSelector";
+import {AppProvider} from "@/context/AppContext";
 
 function App () {
   return (
@@ -13,9 +14,11 @@ function App () {
       onInit={initDb}
     >
       <PaperProvider theme={MD3LightTheme}>
-        <AppHeader />
-        <DateSelector/>
-        <WeeklyView />
+        <AppProvider>
+          <AppHeader />
+          <DateSelector/>
+          <WeeklyView />
+        </AppProvider>
       </PaperProvider>
     </SQLiteProvider>
   )

@@ -9,12 +9,13 @@ import {format} from "date-fns/format";
 import {DayOfWeekProp} from "@/db/schemas/dayOfWeekProp";
 import {setDay} from "date-fns/setDay";
 import {PlusCircle} from "lucide-react-native";
-import {useState} from "react";
+import {useContext, useState} from "react";
 import {TTDialog} from "@/components/dialog/TTDialog";
 import {TTButton} from "@/components/TTButton";
 import {TTDialogActions} from "@/components/dialog/TTDialogActions";
 import {TTDialogContent} from "@/components/dialog/TTDialogContent";
 import {Dropdown} from "react-native-paper-dropdown";
+import {AppContext} from "@/context/AppContext";
 
 const STATUS = [
   {
@@ -48,6 +49,12 @@ export const WeeklyView = () => {
   const [showPeriod, setShowPeriod] = useState(false);
   const [showStatusMenu, setShowStatusMenu] = useState(false);
   const [newTask, setNewTask] = useState({status: STATUS[0].value});
+
+  const appContext = useContext(AppContext);
+
+  const {selectedDate} = appContext;
+
+  console.log("selectedDate from the context", selectedDate);
 
   const today = new Date();
   const month = getMonth(today);
