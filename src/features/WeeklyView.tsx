@@ -2,20 +2,21 @@ import {globalStyles} from "@/styles/globalStyles";
 import {Pressable, ScrollView, Text, View} from "react-native";
 import {dataTablesStyles} from "@/styles/dataTablesStyles";
 import {DataTable, Portal, TextInput} from "react-native-paper";
-import {getMonth} from "date-fns/getMonth";
-import {getWeekOfMonth} from "date-fns/getWeekOfMonth";
 import {getDay} from "date-fns/getDay";
 import {format} from "date-fns/format";
-import {DayOfWeekProp} from "@/db/schemas/dayOfWeekProp";
 import {setDay} from "date-fns/setDay";
 import {PlusCircle} from "lucide-react-native";
-import {useContext, useState} from "react";
+import {useCallback, useContext, useEffect, useMemo, useState} from "react";
 import {TTDialog} from "@/components/dialog/TTDialog";
 import {TTButton} from "@/components/TTButton";
 import {TTDialogActions} from "@/components/dialog/TTDialogActions";
 import {TTDialogContent} from "@/components/dialog/TTDialogContent";
 import {Dropdown} from "react-native-paper-dropdown";
 import {AppContext} from "@/context/AppContext";
+import {subDays} from "date-fns/subDays";
+import {addDays} from "date-fns/addDays";
+import {getTaskByDates} from "@/db/db";
+import {useSQLiteContext} from "expo-sqlite";
 
 const STATUS = [
   {
@@ -43,34 +44,77 @@ const STATUS = [
     value: 'deferred',
     label: 'DEFERRED'
   }
-]
+];
+
+const getMonthOfDate = (date) => {
+  const month = format(date, 'MM');
+  return month;
+}
+
+const buildWeekDates = (date) => {
+  const day = getDay(date);
+
+  const weekDates = [];
+
+  for (let i=day; i>=0; i--) {
+    const prevDate = subDays(date, i);
+    const prevDateFormatted = format(prevDate, 'yyyy-MM-dd');
+
+    weekDates.push(prevDateFormatted);
+  }
+
+  for (let i=1; i<7-day; i++) {
+    const nextDay = addDays(date, i);
+    const nextDateFormatted = format(nextDay, 'yyyy-MM-dd');
+
+    weekDates.push(nextDateFormatted);
+  }
+
+  return weekDates;
+}
+
+const getMonthlyData = () => {
+
+}
 
 export const WeeklyView = () => {
-  const [showPeriod, setShowPeriod] = useState(false);
-  const [showStatusMenu, setShowStatusMenu] = useState(false);
-  const [newTask, setNewTask] = useState({status: STATUS[0].value});
-
+  const db = useSQLiteContext();
   const appContext = useContext(AppContext);
-
   const {selectedDate} = appContext;
 
-  console.log("selectedDate from the context", selectedDate);
+  const datesOfWeek = useMemo(() => {
+    return buildWeekDates(selectedDate);
+  }, [selectedDate]);
+  // const tasksOfWeek =
 
-  const today = new Date();
-  const month = getMonth(today);
-  const week = getWeekOfMonth(today);
-  const day = getDay(today);
+  const [showPeriod, setShowPeriod] = useState(false);
+  const [showStatusMenu, setShowStatusMenu] = useState(false);
+  const [tasksOfWeek, setTasksOfWeek] = useState([]);
 
-  const days = [];
+  const [newTask, setNewTask] = useState({status: STATUS[0].value});
 
-  for (let i=0; i<7; i++ ) {
-    const dayOfWeek: DayOfWeekProp = {
-      dayOfWeekNo: i,
-      dayOfWeekStr: format(setDay(new Date(), i), 'EEE'),
-      tasks: []
+  const fetchDataFromDb = useCallback(async () => {
+    const tasks = await getTaskByDates({
+      dates: datesOfWeek,
+      db: db
+    });
+
+    setTasksOfWeek(tasks);
+  }, []);
+
+  useEffect(
+    () => {
+      fetchDataFromDb();
+    },
+    [datesOfWeek]
+  )
+
+  const days = tasksOfWeek.map((day, idx) => {
+    return {
+      ...day,
+      dayOfWeekStr: format(setDay(new Date(day.date), idx), 'EEE')
     }
-    days.push(dayOfWeek)
-  }
+  });
 
   days.map(day => {
     // console.log(day);
@@ -138,7 +182,7 @@ export const WeeklyView = () => {
                   )
                 }
                 <Pressable onPress={addTaskHandler}>
-                  <PlusCircle/>
+                  <PlusCircle style={{color: '#444'}}/>
                 </Pressable>
               </View>
             ))
