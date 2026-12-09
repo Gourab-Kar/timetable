@@ -6,6 +6,8 @@ import {WeeklyView} from "@/features/WeeklyView";
 import {AppHeader} from "@/features/AppHeader";
 import {DateSelector} from "@/features/DateSelector";
 import {AppProvider} from "@/context/AppContext";
+import {KeyboardAvoidingView, ScrollView, Platform} from 'react-native';
+import {globalStyles} from "@/styles/globalStyles";
 
 function App () {
   return (
@@ -16,8 +18,19 @@ function App () {
       <PaperProvider theme={MD3LightTheme}>
         <AppProvider>
           <AppHeader />
-          <DateSelector/>
-          <WeeklyView />
+          <KeyboardAvoidingView
+            style={globalStyles.flex}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0} // Adjust if you have a top header
+          >
+            <ScrollView
+              contentContainerStyle={globalStyles.scrollContainer}
+              keyboardShouldPersistTaps="handled" // Allows tapping buttons/dropdowns without dismissing keyboard first
+            >
+              <DateSelector/>
+              <WeeklyView />
+            </ScrollView>
+          </KeyboardAvoidingView>
         </AppProvider>
       </PaperProvider>
     </SQLiteProvider>

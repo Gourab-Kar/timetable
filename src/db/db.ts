@@ -7,6 +7,9 @@ interface TaskByDatesProp {
 
 export const initDb = async (db: SQLiteDatabase) => {
 
+  // await db.getAllAsync(`ALTER TABLE tasks DROP COLUMN date`);
+  // await db.getAllAsync(`ALTER TABLE tasks ADD COLUMN date TEXT`);
+
   const taskColumns = await db.getAllAsync('PRAGMA table_info(tasks)');
 
   console.table(taskColumns);
@@ -39,4 +42,33 @@ export const getTaskByDates = async (props: TaskByDatesProp) => {
   }
 
   return taskByDates;
+};
+
+export const addTaskToDb = async (db: SQLiteDatabase, task: TaskProp) => {
+  const insertedTask = await db.runAsync(`INSERT INTO tasks (
+      id,
+      day,
+      date,
+      startTime,
+      duration,
+      status,
+      title,
+      description
+    )
+    VALUES
+    (?,?,?,?,?,?,?,?)
+  `,
+    [
+      task.id,
+      task.day,
+      task.date,
+      task.startTime,
+      task.duration,
+      task.status,
+      task.title,
+      task.description
+    ]
+  );
+
+  return insertedTask;
 }
