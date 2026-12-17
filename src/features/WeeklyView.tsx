@@ -6,7 +6,7 @@ import {useCallback, useContext, useEffect, useMemo, useRef, useState} from "rea
 import {AppContext} from "@/context/AppContext";
 import {subDays} from "date-fns/subDays";
 import {addDays} from "date-fns/addDays";
-import {getTaskByDates} from "@/db/db";
+import {addTaskToDb, getTaskByDates, getTaskByDays} from "@/db/db";
 import {useSQLiteContext} from "expo-sqlite";
 import {DayColumn} from "@/components/DayColumn";
 import {STATUS} from "@/constants/constants";
@@ -53,7 +53,6 @@ export const WeeklyView = () => {
   const [showAddEditTask, setShowAddEditTask] = useState(false);
   const [showStatusMenu, setShowStatusMenu] = useState(false);
   const [tasksOfWeek, setTasksOfWeek] = useState([]);
-  const [selectedDay, setSelectedDay] = useState();
   const [selectedTask, setSelectedTask] = useState({
     id: 0,
     day: '',
@@ -68,7 +67,7 @@ export const WeeklyView = () => {
   const [mode, setMode] = useState('add');
 
   const fetchDataFromDb = useCallback(async () => {
-    const tasks = await getTaskByDates({
+    const tasks = await getTaskByDays({
       dates: datesOfWeek,
       db: db
     });
@@ -90,13 +89,7 @@ export const WeeklyView = () => {
     }
   });
 
-  // days.map(day => {
-  //   console.log(day);
-  // });
-
   const openAddTaskHandler = (day) => {
-    console.log('Going to show the modal');
-    console.log(day.dayOfWeekStr);
 
     setSelectedTask({
       ...selectedTask,
@@ -104,10 +97,19 @@ export const WeeklyView = () => {
     });
 
     setShowAddEditTask(true);
-  }
+  };
 
-  const onAddUpdateTask = () => {
+  const onAddUpdateTask = async (updatedTask: TaskProp) => {
 
+    try {
+      await addTaskToDb(db, updatedTask);
+      setShowAddEditTask(false);
+    } catch (e) {
+      console.log("An error occurred");
+      console.error(e);
+    } finally {
+      fetchDataFromDb();
+    }
   };
 
 

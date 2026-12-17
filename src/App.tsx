@@ -6,7 +6,7 @@ import {WeeklyView} from "@/features/WeeklyView";
 import {AppHeader} from "@/features/AppHeader";
 import {DateSelector} from "@/features/DateSelector";
 import {AppProvider} from "@/context/AppContext";
-import {KeyboardAvoidingView, ScrollView, Platform} from 'react-native';
+import {KeyboardAvoidingView, ScrollView, Platform, View, Text} from 'react-native';
 import {globalStyles} from "@/styles/globalStyles";
 
 function App () {
@@ -27,8 +27,12 @@ function App () {
               contentContainerStyle={globalStyles.scrollContainer}
               keyboardShouldPersistTaps="handled" // Allows tapping buttons/dropdowns without dismissing keyboard first
             >
-              <DateSelector/>
-              <WeeklyView />
+              <View>
+                <Text>Hello World!</Text>
+              </View>
+
+              {/*<DateSelector/>*/}
+              {/*<WeeklyView />*/}
             </ScrollView>
           </KeyboardAvoidingView>
         </AppProvider>

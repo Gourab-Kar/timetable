@@ -8,15 +8,13 @@ import {getHoursList, getMinsList, STATUS} from "@/constants/constants";
 import {Portal, TextInput} from "react-native-paper";
 import {Dropdown} from "react-native-paper-dropdown";
 import {DayOfWeekProp} from "@/db/schemas/dayOfWeekProp";
-import {format} from "date-fns/format";
-import {getHoursWithOptions} from "date-fns/fp/getHoursWithOptions";
 
 export interface AddEditTaskProp {
   day: DayOfWeekProp
   task: TaskProp,
   mode: String,
   openDialog: Boolean
-  onUpdate: () => void,
+  onUpdate: (task: TaskProp) => void,
   onClose: () => void
 }
 
@@ -30,7 +28,6 @@ export const AddEditTaskComponent = (props: AddEditTaskProp) => {
   const [newTask, setNewTask] = useState(task);
   const [selectedHour, setSelectedHour] = useState(hoursList[0]);
   const [selectedMin, setSelectedMin] = useState(minsList[0]);
-  const [selectedDuration, setSelectedDuration] = useState(15);
 
   const onTaskTitleUpdate = (title) => {
     setNewTask({
@@ -48,18 +45,22 @@ export const AddEditTaskComponent = (props: AddEditTaskProp) => {
     startTimeArr = ['00', '00'];
   }
 
-  let duration = newTask.duration || '00';
-
   const onStartTimeChangeHandler = (unit, time) => {
     switch (unit) {
       case 'hours': {
         startTimeArr[0] = time;
-        setSelectedHour(time);
+        setSelectedHour({
+          label: time,
+          value: time
+        });
         break;
       }
       case 'mins': {
         startTimeArr[1] = time;
-        setSelectedMin(time);
+        setSelectedMin({
+          label: time,
+          value: time
+        });
         break;
       }
     }
@@ -70,12 +71,28 @@ export const AddEditTaskComponent = (props: AddEditTaskProp) => {
     });
   }
 
-  const onDurationChangeHandler = () => {
+  const onDurationChangeHandler = (input) => {
+    const enrichedInput = input ? parseInt(input) : 0;
 
+    setNewTask({
+      ...newTask,
+      duration: enrichedInput
+    })
   }
 
   const onSelectStatusHandler = () => {
 
+  }
+
+  const onChangeDescHandler = (text) => {
+    setNewTask({
+      ...newTask,
+      description: text
+    });
+  }
+
+  const onAddingTaskHandler = () => {
+    onUpdate(newTask);
   }
 
   return (
@@ -108,7 +125,7 @@ export const AddEditTaskComponent = (props: AddEditTaskProp) => {
                   options={hoursList}
                   onSelect={(time) => onStartTimeChangeHandler('hours', time)}
                   mode={'outlined'}
-                  value={selectedHour}
+                  value={selectedHour.value}
                   menuDownIcon={<></>}
                   menuUpIcon={<></>}
                   hideMenuHeader={true}
@@ -122,7 +139,7 @@ export const AddEditTaskComponent = (props: AddEditTaskProp) => {
                   options={minsList}
                   onSelect={(time) => onStartTimeChangeHandler('mins', time)}
                   mode={'outlined'}
-                  value={selectedMin}
+                  value={selectedMin.value}
                   menuDownIcon={<></>}
                   menuUpIcon={<></>}
                   hideMenuHeader={true}
@@ -145,8 +162,8 @@ export const AddEditTaskComponent = (props: AddEditTaskProp) => {
               <TextInput
                 keyboardType={'number-pad'}
                 label={'mm'}
-                value={selectedDuration}
-                onChangeText={(text) => setSelectedDuration(text)}
+                value={newTask.duration}
+                onChangeText={onDurationChangeHandler}
                 style={{
                   width: 60
                 }}
@@ -175,12 +192,21 @@ export const AddEditTaskComponent = (props: AddEditTaskProp) => {
         }
 
         <View>
-          <TextInput multiline={true} numberOfLines={5} label={'Description'}/>
+          <TextInput
+            style={{
+              minHeight: 100
+            }}
+            multiline={true}
+            numberOfLines={5}
+            onChangeText={onChangeDescHandler}
+            value={newTask.description}
+            label={'Description'}
+          />
         </View>
       </TTDialogContent>
 
       <TTDialogActions>
-        <TTButton variant="contained">Add</TTButton>
+        <TTButton variant="contained" onPress={onAddingTaskHandler}>Add</TTButton>
         <TTButton variant="outlined" onPress={onClose}>Cancel</TTButton>
       </TTDialogActions>
     </TTDialog>

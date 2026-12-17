@@ -1,7 +1,6 @@
 import {Dialog, Divider, Portal} from "react-native-paper";
 import {ReactNode} from "react";
-import {Text, View} from "react-native";
-import {globalStyles} from "@/styles/globalStyles";
+import {Modal, Text, View} from "react-native";
 import {KeyboardAvoidingView, ScrollView, Platform} from 'react-native';
 
 export interface TTDialogProp {
@@ -18,53 +17,36 @@ export const TTDialog = (props: TTDialogProp) => {
 
   return (
     <Portal>
-
-          <Dialog
-            visible={open}
-            onDismiss={onClose}
-            dismissable={dismissable}
-            style={{
-              borderRadius: 4,
-              alignSelf: 'center', // Centers horizontally on Web & Mobile
-              width: '90%',
-              minHeight: '60%'
-              // backgroundColor: '#fff',
-            }}
+      <Modal
+        visible={open}
+        transparent
+        animationType="fade"
+        onRequestClose={onClose}
+      >
+        <Portal.Host>
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 20 }}
           >
-            <KeyboardAvoidingView
-              keyboardVerticalOffset={0} // Adjust if you have a top header
-              // keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0} // Adjust if you have a top header
-              style={{
-                flex: 1,
-                justifyContent: 'center', // Centers vertically with even top/bottom space
-                marginTop: 0,
-                paddingTop: 0,
-              }}
-              pointerEvents="box-none"
-            >
-              <ScrollView
-                contentContainerStyle={globalStyles.scrollContainer}
-                keyboardShouldPersistTaps="handled" // Allows tapping buttons/dropdowns without dismissing keyboard first
-              >
-                <Dialog.Title>{title}</Dialog.Title>
-                <Divider />
+            <View style={{
+              backgroundColor: 'white',
+              borderRadius: 2,
+              maxHeight: '90%',
+              overflow: 'hidden'
+            }}>
+              <Dialog.Title>{title}</Dialog.Title>
+              <Divider />
 
-                {children}
-                <View>
-                  <Text>Lorem Ipsum</Text>
-                </View>
-                <View>
-                  <Text>Lorem Ipsum</Text>
-                </View>
-                <View>
-                  <Text>Lorem Ipsum</Text>
-                </View>
-                <View>
-                  <Text>Lorem Ipsum</Text>
-                </View>
-              </ScrollView>
-            </KeyboardAvoidingView>
-          </Dialog>
+              <ScrollView
+                contentContainerStyle={{ padding: 0 }}
+                keyboardShouldPersistTaps="handled"
+              >
+                  {children}
+                </ScrollView>
+            </View>
+          </KeyboardAvoidingView>
+        </Portal.Host>
+      </Modal>
     </Portal>
   )
 }

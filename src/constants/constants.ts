@@ -83,12 +83,20 @@ export const getMinsList = () => {
   for (let i=0; i<=45; i=i+15) {
     let minsStr = '';
 
-    minsStr += i;
+    if (i === 0) {
+      mins.push({
+        label: '00',
+        value: '00'
+      });
+    } else {
+      minsStr += i;
 
-    mins.push({
-      label: minsStr,
-      value: minsStr
-    });
+      mins.push({
+        label: minsStr,
+        value: minsStr
+      });
+
+    }
   }
 
   return mins;
